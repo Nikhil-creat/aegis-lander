@@ -100,4 +100,4 @@ $('ask').onclick=async()=>{$('out').textContent='Thinking…';
   $('out').textContent=`${j.advice}\n\nSafety gate: ${gate}\nSource: ${j.source||'playbook'}`;
  }catch(e){$('out').textContent='Copilot unavailable: '+e.message+'. Check the API key in Vercel and redeploy.'}};
 addEventListener('resize',size);size();reset();requestAnimationFrame(loop);
-</script></body></html>
+</script><script src="addons.js"></script></body></html>
