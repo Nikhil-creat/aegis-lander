@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AEGIS-LANDER | Rocket landing simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1b2e;--panel:#152842;--ink:#eaf1fb;--mute:#93a9c6;--go:#ff8a3d;--ok:#5fd4c4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',sans-serif}
+h1,h2,.brand,.val{font-family:'Chakra Petch',sans-serif}
+header,footer,section{padding:16px 5vw}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+a{color:var(--ok);margin-right:14px}
+#view{position:relative;height:68vh;min-height:380px}
+canvas{display:block}
+#hud{position:absolute;top:8px;left:5vw;display:grid;grid-template-columns:auto auto;gap:0 12px;background:#0d1b2ecc;padding:10px;border-left:3px solid var(--go);font-size:13px}
+#msg{position:absolute;bottom:10px;left:5vw;right:5vw;background:#0d1b2ee6;padding:8px 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button,select,input{font:inherit;padding:10px 14px;background:var(--panel);color:var(--ink);border:1px solid #35547d;border-radius:4px;touch-action:none;user-select:none}
+button.main{background:var(--go);color:#1b0f05;border:0;font-weight:600}
+:focus-visible{outline:3px solid var(--ok)}
+pre{white-space:pre-wrap;background:var(--panel);padding:12px}
+</style></head><body>
+<header><div class="brand">AEGIS-LANDER</div><nav><a href="#fly">Fly</a><a href="#ai">Copilot</a><a href="#log">Flight log</a><a href="#about">About</a></nav></header>
+<section><h1>Bring the booster home.</h1><p>Touch down on the pad under 4 m/s, nearly upright. Fly it yourself or hand control to the guidance computer at any moment.</p></section>
+<div id="fly"><div id="view"><div id="hud"></div><div id="msg">Press Launch to start.</div></div>
+<section>
+<div class="row"><button class="main" id="start">Launch</button><button id="auto">Autopilot: off</button>
+<select id="body" aria-label="World"><option value="9.81,1.225">Earth</option><option value="3.71,0.02">Mars</option><option value="1.62,0">Moon</option></select></div>
+<div class="row"><button data-k="w">Throttle up</button><button data-k="s">Throttle down</button><button data-k="ArrowUp">Tilt forward</button><button data-k="ArrowDown">Tilt back</button><button data-k="ArrowLeft">Tilt left</button><button data-k="ArrowRight">Tilt right</button><button data-k="q">Roll left</button><button data-k="e">Roll right</button></div>
+<div class="row"><button id="fEng">Fault: weak engine</button><button id="fWind">Fault: wind gust</button><button id="fSen">Fault: noisy sensors</button></div>
+<p>Keyboard: W/S throttle, arrows tilt, Q/E roll.</p></section></div>
+<section id="ai"><h2>AI copilot</h2><p>Advice arrives in the background and never pauses the physics. A safety gate checks every suggested command.</p>
+<div class="row"><select id="prov" aria-label="Provider"><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Claude</option></select><input id="q" value="Should I continue the landing?" aria-label="Question" style="flex:1;min-width:200px"><button class="main" id="ask">Ask copilot</button></div><pre id="out">No advice yet.</pre></section>
+<section id="log"><h2>Flight log</h2><pre id="hist">No flights yet.</pre></section>
+<section id="about"><h2>About</h2><p>Fixed 120 Hz physics with quaternion attitude, fuel burn, drag and wind. The autopilot is a classical PD guidance controller, not a trained neural network.</p></section>
+<footer>Designed and developed by Nikhil Chary Sriramoju. <a href="https://github.com/Nikhil-creat">GitHub</a><a href="https://in.linkedin.com/in/nikhil-chary-sriramoju-95041b38a">LinkedIn</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const box=$('view'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,1,5000),ren=new THREE.WebGLRenderer({antialias:true});
+box.prepend(ren.domElement);scene.background=new THREE.Color(0x0d1b2e);
+scene.add(new THREE.HemisphereLight(0xcfe0ff,0x223344,1.1));
+const mesh=(g,c,y=0,p=scene)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c}));m.position.y=y;p.add(m);return m};
+mesh(new THREE.CylinderGeometry(25,25,1,48),0x5fd4c4,-.5);mesh(new THREE.TorusGeometry(12,.8,8,48),0xff8a3d,.1).rotation.x=Math.PI/2;
+scene.add(new THREE.GridHelper(2000,80,0x35547d,0x1d3556));
+const rocket=new THREE.Group();scene.add(rocket);
+mesh(new THREE.CylinderGeometry(2,2,24,24),0xeaf1fb,15,rocket);mesh(new THREE.ConeGeometry(2,5,24),0x35547d,29.5,rocket);
+for(let i=0;i<4;i++){const a=i*Math.PI/2,l=mesh(new THREE.BoxGeometry(.5,8,.5),0x93a9c6,3,rocket);l.position.x=Math.cos(a)*3.5;l.position.z=Math.sin(a)*3.5;l.rotation.z=Math.cos(a)*.4;l.rotation.x=-Math.sin(a)*.4;
+ const f=mesh(new THREE.BoxGeometry(2,.3,2),0xff8a3d,25,rocket);f.position.x=Math.cos(a)*3;f.position.z=Math.sin(a)*3}
+const flame=mesh(new THREE.ConeGeometry(1.6,12,20),0xff8a3d,-3,rocket);flame.rotation.x=Math.PI;flame.material.emissive.set(0xff6a00);
+let s,keys={},run=false,auto=false,flights=[];
+function reset(){const [g,rho]=$('body').value.split(',').map(Number);
+ s={p:V(120,1000,-80),v:V(0,-60,0),q:new THREE.Quaternion(),w:V(),fuel:12000,thr:0,t:0,g,rho,eng:1,wind:V(4,0,2),noise:0};draw()}
+function step(dt){
+ const m=25000+s.fuel,up=V(0,1,0).applyQuaternion(s.q),Tm=600000*s.eng;let tq=V();
+ if(auto){const n=()=>(Math.random()-.5)*s.noise,h=Math.max(0,s.p.y+n()*10);
+  const a=clamp(.7*(Tm/m-s.g),.5,4),vt=-Math.min(60,1.5+Math.sqrt(2*a*h));
+  const ax=clamp((h>30?-.04*(s.p.x+n()):0)-.35*s.v.x,-2.5,2.5),az=clamp((h>30?-.04*(s.p.z+n()):0)-.35*s.v.z,-2.5,2.5);
+  const des=V(ax,s.g,az).normalize();
+  s.thr=clamp(m*(s.g+1.5*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),.4,1);
+  tq=up.clone().cross(des).multiplyScalar(4).addScaledVector(s.w,-3);
+ }else{
+  if(keys.w)s.thr=clamp(Math.max(s.thr,.4)+.6*dt,0,1);
+  if(keys.s){s.thr-=.6*dt;if(s.thr<.4)s.thr=0}
+  tq.set((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),(keys.q?1:0)-(keys.e?1:0),(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)).multiplyScalar(.5).applyQuaternion(s.q).addScaledVector(s.w,-1.2);
+ }
+ if(s.fuel<=0)s.thr=0;
+ s.w.addScaledVector(tq,dt);const r=s.w.length();
+ if(r>1e-6)s.q.premultiply(new THREE.Quaternion().setFromAxisAngle(s.w.clone().divideScalar(r),r*dt)).normalize();
+ const rel=s.v.clone().sub(s.wind),acc=rel.multiplyScalar(-.5*s.rho*40*rel.length()/m).addScaledVector(up,s.thr*Tm/m);acc.y-=s.g;
+ s.v.addScaledVector(acc,dt);s.p.addScaledVector(s.v,dt);s.fuel=Math.max(0,s.fuel-s.thr*Tm/(300*9.81)*dt);s.t+=dt;
+ if(s.p.y<=0)land();
+}
+const tilt=()=>V(0,1,0).applyQuaternion(s.q).angleTo(V(0,1,0))*180/Math.PI;
+function land(){run=false;s.p.y=0;const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),d=Math.hypot(s.p.x,s.p.z),ok=vs<=4&&hs<=2&&tilt()<=8&&d<=25;
+ const r=`${ok?'Landed':'Crashed'}: sink ${vs.toFixed(1)} m/s, drift ${hs.toFixed(1)} m/s, ${d.toFixed(0)} m from centre, ${auto?'autopilot':'manual'}`;
+ $('msg').textContent=r;flights.unshift(r);$('hist').textContent=flights.slice(0,8).join('\n')}
+function draw(){rocket.position.copy(s.p);rocket.quaternion.copy(s.q);flame.visible=s.thr>0;flame.scale.y=.3+s.thr;
+ cam.position.set(s.p.x+60,s.p.y+35,s.p.z+110);cam.lookAt(s.p.x*.7,s.p.y*.8,s.p.z*.7);
+ $('hud').innerHTML=[['Altitude',s.p.y,'m'],['Sink rate',-s.v.y,'m/s'],['Drift',Math.hypot(s.v.x,s.v.z),'m/s'],['To pad',Math.hypot(s.p.x,s.p.z),'m'],['Tilt',tilt(),'°'],['Throttle',s.thr*100,'%'],['Fuel',s.fuel,'kg']].map(([a,v,u])=>`<span>${a}</span><span class="val">${v.toFixed(1)} ${u}</span>`).join('');ren.render(scene,cam)}
+let last=0,bank=0;
+function loop(t){const d=Math.min((t-last)/1000,.1);last=t;if(run){bank+=d;while(bank>=1/120&&run){step(1/120);bank-=1/120}}draw();requestAnimationFrame(loop)}
+function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
+const setAuto=v=>{auto=v;$('auto').textContent='Autopilot: '+(v?'on':'off')};
+$('start').onclick=()=>{reset();run=true;bank=0;$('msg').textContent='Descending.'};
+$('auto').onclick=()=>setAuto(!auto);$('body').onchange=()=>{run=false;reset()};
+$('fEng').onclick=()=>{s.eng=.8;$('msg').textContent='Engine thrust down 20%.'};
+$('fWind').onclick=()=>{s.wind.set(18,0,-10);$('msg').textContent='Wind gust.'};
+$('fSen').onclick=()=>{s.noise=8;$('msg').textContent='Sensors are noisy.'};
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;keys[e.key]=1;if(e.key.startsWith('Arrow'))e.preventDefault()};onkeyup=e=>keys[e.key]=0;
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
+$('ask').onclick=async()=>{$('out').textContent='Thinking…';
+ const state={alt:s.p.y,sink:-s.v.y,drift:Math.hypot(s.v.x,s.v.z),toPad:Math.hypot(s.p.x,s.p.z),tilt:tilt(),fuel:s.fuel,engine:s.eng,noise:s.noise,autopilot:auto};
+ try{const r=await fetch('/api/copilot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:$('prov').value,question:$('q').value,state})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error);
+  let gate='No command.';
+  if(j.action==='autopilot_on'){if(run&&s.fuel>500&&s.p.y>50){setAuto(true);gate='Approved: autopilot engaged.'}else gate='Vetoed: needs a live flight, over 50 m and 500 kg fuel.'}
+  else if(j.action==='autopilot_off'){if(s.p.y>100){setAuto(false);gate='Approved: manual control.'}else gate='Vetoed: no handover below 100 m.'}
+  $('out').textContent=`${j.advice}\n\nSafety gate: ${gate}\nSource: ${j.source||'playbook'}`;
+ }catch(e){$('out').textContent='Copilot unavailable: '+e.message+'. Check the API key in Vercel and redeploy.'}};
+addEventListener('resize',size);size();reset();requestAnimationFrame(loop);
+</script></body></html>
