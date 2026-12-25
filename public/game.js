@@ -11,7 +11,7 @@ function step(dt){
   const a=clamp(.7*(Tm/m-s.g),.5,Math.min(4,s.g*.4)),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
   const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-.25*s.g,.25*s.g),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-.25*s.g,.25*s.g);
   const des=V(ax,s.g,az).normalize();
-  s.thr=clamp(m*(s.g+(h>4&&vt>-60?a:0)+G.kv*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),lo,1);
+  s.thr=clamp(m*(s.g+(h>4&&vt>-60?a:0)+G.kv*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),lo,1);if(window.brain)s.thr=clamp(window.brain(Math.max(0,s.p.y),s.v.y,s.g,Tm/m)/Math.max(up.y,.5),lo,1);
   tq=up.clone().cross(des).multiplyScalar(4).addScaledVector(s.w,-3);
  }else{
   s.thr=inp.t>.02?lo+(1-lo)*inp.t:0;

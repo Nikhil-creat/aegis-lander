@@ -1,8 +1,10 @@
 # AEGIS-LANDER
 3D reusable rocket landing game and simulator by Nikhil Chary Sriramoju.
 
-- Game: `/play.html` (six-level campaign, touch, keyboard and gamepad controls)
+- Game: `/play.html` (12-level campaign and daily challenge, touch, keyboard and gamepad controls)
 - Lab: `/` (autopilot benchmark and gain tuning)
+- Flight data center: history, trends, CSV/JSON export
+- Neural pilot: a small network trained in the browser to imitate the guidance law (not reinforcement learning)
 - AI copilot: Groq, Gemini and Claude, alone or combined
 
 ## Run
