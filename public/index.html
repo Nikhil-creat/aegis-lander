@@ -2,6 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEGIS-LANDER | Rocket landing simulator</title>
+<meta name="description" content="AEGIS-LANDER is a browser 3D reusable rocket landing simulator with manual flight, a tunable guidance autopilot, fault injection and an AI copilot.">
+<meta name="keywords" content="rocket landing simulator, reusable rocket game, autopilot, guidance and control, three.js, AI copilot, Monte Carlo benchmark">
+<meta property="og:title" content="AEGIS-LANDER rocket landing simulator">
+<meta property="og:description" content="Fly or autopilot a reusable booster onto the pad in 3D.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d1b2e;--panel:#152842;--ink:#eaf1fb;--mute:#93a9c6;--go:#ff8a3d;--ok:#5fd4c4}
@@ -49,20 +53,21 @@ mesh(new THREE.CylinderGeometry(2,2,24,24),0xeaf1fb,15,rocket);mesh(new THREE.Co
 for(let i=0;i<4;i++){const a=i*Math.PI/2,l=mesh(new THREE.BoxGeometry(.5,8,.5),0x93a9c6,3,rocket);l.position.x=Math.cos(a)*3.5;l.position.z=Math.sin(a)*3.5;l.rotation.z=Math.cos(a)*.4;l.rotation.x=-Math.sin(a)*.4;
  const f=mesh(new THREE.BoxGeometry(2,.3,2),0xff8a3d,25,rocket);f.position.x=Math.cos(a)*3;f.position.z=Math.sin(a)*3}
 const flame=mesh(new THREE.ConeGeometry(1.6,12,20),0xff8a3d,-3,rocket);flame.rotation.x=Math.PI;flame.material.emissive.set(0xff6a00);
+const G={kp:.04,kd:.35,kv:2.5};
 let s,keys={},run=false,auto=false,flights=[];
 function reset(){const [g,rho]=$('body').value.split(',').map(Number);
  s={p:V(120,1000,-80),v:V(0,-60,0),q:new THREE.Quaternion(),w:V(),fuel:12000,thr:0,t:0,g,rho,eng:1,wind:V(4,0,2),noise:0};draw()}
 function step(dt){
- const m=25000+s.fuel,up=V(0,1,0).applyQuaternion(s.q),Tm=600000*s.eng;let tq=V();
+ const m=25000+s.fuel,up=V(0,1,0).applyQuaternion(s.q),Tm=600000*s.eng,lo=Math.min(.4,.7*m*s.g/Tm);let tq=V();
  if(auto){const n=()=>(Math.random()-.5)*s.noise,h=Math.max(0,s.p.y+n()*10);
-  const a=clamp(.7*(Tm/m-s.g),.5,4),vt=-Math.min(60,1.5+Math.sqrt(2*a*h));
-  const ax=clamp((h>30?-.04*(s.p.x+n()):0)-.35*s.v.x,-2.5,2.5),az=clamp((h>30?-.04*(s.p.z+n()):0)-.35*s.v.z,-2.5,2.5);
+  const a=clamp(.7*(Tm/m-s.g),.5,4),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
+  const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-2.5,2.5),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-2.5,2.5);
   const des=V(ax,s.g,az).normalize();
-  s.thr=clamp(m*(s.g+1.5*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),.4,1);
+  s.thr=clamp(m*(s.g+(h>4&&vt>-60?a:0)+G.kv*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),lo,1);
   tq=up.clone().cross(des).multiplyScalar(4).addScaledVector(s.w,-3);
  }else{
-  if(keys.w)s.thr=clamp(Math.max(s.thr,.4)+.6*dt,0,1);
-  if(keys.s){s.thr-=.6*dt;if(s.thr<.4)s.thr=0}
+  if(keys.w)s.thr=clamp(Math.max(s.thr,lo)+.6*dt,0,1);
+  if(keys.s){s.thr-=.6*dt;if(s.thr<lo)s.thr=0}
   tq.set((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0),(keys.q?1:0)-(keys.e?1:0),(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)).multiplyScalar(.5).applyQuaternion(s.q).addScaledVector(s.w,-1.2);
  }
  if(s.fuel<=0)s.thr=0;
@@ -100,4 +105,4 @@ $('ask').onclick=async()=>{$('out').textContent='Thinking…';
   $('out').textContent=`${j.advice}\n\nSafety gate: ${gate}\nSource: ${j.source||'playbook'}`;
  }catch(e){$('out').textContent='Copilot unavailable: '+e.message+'. Check the API key in Vercel and redeploy.'}};
 addEventListener('resize',size);size();reset();requestAnimationFrame(loop);
-</script><script src="addons.js"></script></body></html>
+</script><script src="addons.js"></script><script src="lab.js"></script></body></html>

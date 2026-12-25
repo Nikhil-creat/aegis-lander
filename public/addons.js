@@ -30,7 +30,7 @@ function chart(){const c=$('chart'),g=c.getContext('2d');g.clearRect(0,0,c.width
 function board(){const l=store.get('aegis-board',[]);$('board').textContent=l.length?l.map((e,i)=>`${i+1}. ${e.score} points, ${e.world}, ${e.mode}`).join('\n'):'No landings yet.'}
 
 const _reset=reset;reset=()=>{_reset();log=[];next=0;called=new Set();last='';best=store.get('aegis-ghost-'+world(),null);ghost.visible=false;mark.visible=false};
-const _step=step;step=dt=>{_step(dt);if(s.t<next)return;next+=.1;
+const _step=step;window.rawStep=_step;step=dt=>{_step(dt);if(s.t<next)return;next+=.1;
  log.push([+s.t.toFixed(1),s.p.y,-s.v.y,s.p.x,s.p.z,s.thr,s.fuel]);
  if(best){const p=best.path[Math.min(log.length-1,best.path.length-1)];ghost.position.set(p[0],p[1]+13,p[2]);ghost.visible=true}
  const vs=-s.v.y,y=Math.max(0,s.p.y),a=600000*s.eng/(25000+s.fuel)-s.g;
