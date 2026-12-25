@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const DEF={size:1,opacity:.85,sens:1,zoom:1,volume:.5,pos:{stick:[20,80],thr:[86,74],auto:[55,90],cut:[55,72],pause:[12,20]},keys:{thrustUp:'w',thrustDown:'s',left:'a',right:'d',forward:'ArrowUp',back:'ArrowDown',autopilot:'p',pause:'Escape'}};
+const DEF={size:1,opacity:.85,sens:1,zoom:1,volume:.5,pos:{stick:[20,80],thr:[86,74],auto:[55,90],cut:[55,72],pause:[12,27]},keys:{thrustUp:'w',thrustDown:'s',left:'a',right:'d',forward:'ArrowUp',back:'ArrowDown',autopilot:'p',pause:'Escape'}};
 const copy=o=>JSON.parse(JSON.stringify(o));let cfg=copy(DEF);
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('aegis-ui')||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem('aegis-ui',JSON.stringify(cfg))}catch{}};
