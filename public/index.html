@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEGIS-LANDER | Rocket landing simulator</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d1b2e"><link rel="icon" href="icons/192.png">
 <meta name="description" content="AEGIS-LANDER is a browser 3D reusable rocket landing simulator with manual flight, a tunable guidance autopilot, fault injection and an AI copilot.">
 <meta name="keywords" content="rocket landing simulator, reusable rocket game, autopilot, guidance and control, three.js, AI copilot, Monte Carlo benchmark">
 <meta property="og:title" content="AEGIS-LANDER rocket landing simulator">
@@ -39,7 +40,7 @@ pre{white-space:pre-wrap;background:var(--panel);padding:12px}
 <section id="log"><h2>Flight log</h2><pre id="hist">No flights yet.</pre></section>
 <section id="about"><h2>About</h2><p>Fixed 120 Hz physics with quaternion attitude, fuel burn, drag and wind. The autopilot is a classical PD guidance controller, not a trained neural network.</p></section>
 <footer>Designed and developed by Nikhil Chary Sriramoju. <a href="https://github.com/Nikhil-creat">GitHub</a><a href="https://in.linkedin.com/in/nikhil-chary-sriramoju-95041b38a">LinkedIn</a></footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const box=$('view'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,1,5000),ren=new THREE.WebGLRenderer({antialias:true});
@@ -81,7 +82,7 @@ const tilt=()=>V(0,1,0).applyQuaternion(s.q).angleTo(V(0,1,0))*180/Math.PI;
 function land(){run=false;s.p.y=0;const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),d=Math.hypot(s.p.x,s.p.z),ok=vs<=4&&hs<=2&&tilt()<=8&&d<=25;
  const r=`${ok?'Landed':'Crashed'}: sink ${vs.toFixed(1)} m/s, drift ${hs.toFixed(1)} m/s, ${d.toFixed(0)} m from centre, ${auto?'autopilot':'manual'}`;
  $('msg').textContent=r;flights.unshift(r);$('hist').textContent=flights.slice(0,8).join('\n')}
-function draw(){rocket.position.copy(s.p);rocket.quaternion.copy(s.q);flame.visible=s.thr>0;flame.scale.y=.3+s.thr;
+function draw(){rocket.position.copy(s.p);rocket.quaternion.copy(s.q);flame.visible=run&&s.thr>0;flame.scale.y=.3+s.thr;
  cam.position.set(s.p.x+60,s.p.y+35,s.p.z+110);cam.lookAt(s.p.x*.7,s.p.y*.8,s.p.z*.7);
  $('hud').innerHTML=[['Altitude',s.p.y,'m'],['Sink rate',-s.v.y,'m/s'],['Drift',Math.hypot(s.v.x,s.v.z),'m/s'],['To pad',Math.hypot(s.p.x,s.p.z),'m'],['Tilt',tilt(),'°'],['Throttle',s.thr*100,'%'],['Fuel',s.fuel,'kg']].map(([a,v,u])=>`<span>${a}</span><span class="val">${v.toFixed(1)} ${u}</span>`).join('');ren.render(scene,cam)}
 let last=0,bank=0;
@@ -105,4 +106,4 @@ $('ask').onclick=async()=>{$('out').textContent='Thinking…';
   $('out').textContent=`${j.advice}\n\nSafety gate: ${gate}\nSource: ${j.source||'playbook'}`;
  }catch(e){$('out').textContent='Copilot unavailable: '+e.message+'. Check the API key in Vercel and redeploy.'}};
 addEventListener('resize',size);size();reset();requestAnimationFrame(loop);
-</script><script src="addons.js"></script><script src="lab.js"></script></body></html>
+</script><script src="addons.js"></script><script src="lab.js"></script><script src="fx.js"></script></body></html>

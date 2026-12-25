@@ -2,21 +2,26 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import copilot from './api/copilot.js';
+import report from './api/report.js';
 import health from './api/health.js';
-const files = { '/': 'index.html', '/addons.js': 'addons.js', '/lab.js': 'lab.js' };
+const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', png: 'image/png' };
 createServer(async (req, res) => {
   res.status = c => { res.statusCode = c; return res; };
   res.json = o => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
   const path = req.url.split('?')[0];
   if (path === '/api/health') return health(req, res);
-  if (path === '/api/copilot') {
+  if (path === '/api/copilot' || path === '/api/report') {
     let body = '';
     for await (const c of req) { body += c; if (body.length > 4000) return res.status(413).json({ error: 'Too large' }); }
     try { req.body = JSON.parse(body || '{}'); } catch { return res.status(400).json({ error: 'Bad JSON' }); }
     req.headers['x-forwarded-for'] = req.socket.remoteAddress;
-    return copilot(req, res);
+    return (path === '/api/report' ? report : copilot)(req, res);
   }
-  if (!Object.hasOwn(files, path)) return res.status(404).json({ error: 'Not found' });
-  res.setHeader('content-type', path === '/' ? 'text/html; charset=utf-8' : 'text/javascript');
-  res.end(await readFile(new URL('./public/' + files[path], import.meta.url)));
+  const file = path === '/' ? 'index.html' : path.slice(1);
+  if (!/^[\w/-]+(\.min)?\.(html|js|json|png)$/.test(file)) return res.status(404).json({ error: 'Not found' });
+  try {
+    const data = await readFile(new URL('./public/' + file, import.meta.url));
+    res.setHeader('content-type', types[file.split('.').pop()]);
+    res.end(data);
+  } catch { res.status(404).json({ error: 'Not found' }); }
 }).listen(process.env.PORT || 3000);

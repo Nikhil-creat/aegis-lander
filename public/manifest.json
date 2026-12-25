@@ -1,0 +1,2 @@
+{"id":"/","name":"AEGIS-LANDER","short_name":"Aegis Lander","description":"3D reusable rocket landing game","start_url":"/","scope":"/","display":"fullscreen","orientation":"any","background_color":"#0d1b2e","theme_color":"#0d1b2e","categories":["games","simulation"],
+"icons":[{"src":"icons/192.png","sizes":"192x192","type":"image/png"},{"src":"icons/512.png","sizes":"512x512","type":"image/png"},{"src":"icons/512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
