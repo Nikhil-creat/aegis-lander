@@ -8,8 +8,8 @@ try{Object.assign(G,JSON.parse(localStorage.getItem('aegis-gains')||'{}'))}catch
 function step(dt){
  const m=25000+s.fuel,up=V(0,1,0).applyQuaternion(s.q),Tm=600000*s.eng,lo=Math.min(.4,.7*m*s.g/Tm);let tq=V();
  if(auto){const n=()=>(Math.random()-.5)*s.noise,h=Math.max(0,s.p.y+n()*10);
-  const a=clamp(.7*(Tm/m-s.g),.5,4),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
-  const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-2.5,2.5),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-2.5,2.5);
+  const a=clamp(.7*(Tm/m-s.g),.5,Math.min(4,s.g*.4)),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
+  const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-.25*s.g,.25*s.g),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-.25*s.g,.25*s.g);
   const des=V(ax,s.g,az).normalize();
   s.thr=clamp(m*(s.g+(h>4&&vt>-60?a:0)+G.kv*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),lo,1);
   tq=up.clone().cross(des).multiplyScalar(4).addScaledVector(s.w,-3);
@@ -57,9 +57,9 @@ function reset(){const [g,rho]=$('world').value.split(',').map(Number),m=+$('mis
 function start(){reset();sound();setAuto(false);run=true;paused=false;boom=0;show('');$('resume').hidden=true}
 function land(){run=false;s.p.y=0;const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),d=Math.hypot(s.p.x,s.p.z),ok=vs<=4&&hs<=2&&tilt()<=8&&d<=25;
  const score=ok?Math.max(1,Math.round(1000-vs*50-hs*50-d*8+s.fuel/40)):0;
- if(!ok){boom=1;for(let i=0;i<300;i++)emit(s.p,V(R(60),Math.random()*45,R(60)))}
+ if(!ok&&(vs>4||hs>2||tilt()>8)){boom=1;for(let i=0;i<300;i++)emit(s.p,V(R(60),Math.random()*45,R(60)))}
  if(ok&&!auto&&score>best())try{localStorage.setItem('aegis-best-'+world(),score)}catch{}
- $('rtitle').textContent=ok?(score>900?'Perfect landing':'Landed'):'Crashed';
+ $('rtitle').textContent=ok?(score>900?'Perfect landing':'Landed'):vs<=4&&hs<=2&&tilt()<=8?'Missed the pad':'Crashed';
  $('rtext').textContent=`Score ${score}${auto?' (autopilot, not saved as best)':''}. Sink ${vs.toFixed(1)} m/s (max 4), drift ${hs.toFixed(1)} m/s (max 2), tilt ${tilt().toFixed(0)}° (max 8), ${d.toFixed(0)} m from centre (max 25).`;
  $('dtext').textContent='';$('report').hidden=true;setTimeout(()=>show('result'),ok?900:1500)}
 function setAuto(v){auto=v;$('auto').textContent='Auto '+(v?'on':'off')}
@@ -68,7 +68,7 @@ $('launch').onclick=$('again').onclick=start;$('resume').onclick=()=>{paused=fal
 $('pause').onclick=pause;$('auto').onclick=()=>setAuto(!auto);$('cut').onclick=()=>{inp.t=0;setAuto(false);fill()};$('world').onchange=$('mission').onchange=showBest;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend()}});
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw 0;return j});
-$('deb').onclick=()=>post('/api/copilot',{provider:'groq',question:'Post-flight debrief, one cause and one fix. '+$('rtext').textContent,state:{fuel:s.fuel,engine:s.eng}}).then(j=>{$('dtext').textContent=j.advice;$('report').hidden=false}).catch(()=>$('dtext').textContent='Debrief unavailable right now.');
+$('deb').onclick=()=>post('/api/copilot',{provider:window.aiProvider||'all',question:'Post-flight debrief, one cause and one fix. '+$('rtext').textContent,state:{fuel:s.fuel,engine:s.eng}}).then(j=>{$('dtext').textContent=j.advice;$('report').hidden=false}).catch(()=>$('dtext').textContent='Debrief unavailable right now.');
 $('report').onclick=()=>post('/api/report',{text:$('dtext').textContent}).then(()=>$('report').textContent='Reported').catch(()=>{});
 // controls
 function knob(){$('knob').style.transform=`translate(${inp.x*48}px,${inp.y*48}px)`}

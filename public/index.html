@@ -36,7 +36,7 @@ pre{white-space:pre-wrap;background:var(--panel);padding:12px}
 <div class="row"><button id="fEng">Fault: weak engine</button><button id="fWind">Fault: wind gust</button><button id="fSen">Fault: noisy sensors</button></div>
 <p>Keyboard: W/S throttle, arrows tilt, Q/E roll.</p></section></div>
 <section id="ai"><h2>AI copilot</h2><p>Advice arrives in the background and never pauses the physics. A safety gate checks every suggested command.</p>
-<div class="row"><select id="prov" aria-label="Provider"><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Claude</option></select><input id="q" value="Should I continue the landing?" aria-label="Question" style="flex:1;min-width:200px"><button class="main" id="ask">Ask copilot</button></div><pre id="out">No advice yet.</pre></section>
+<div class="row"><select id="prov" aria-label="Provider"><option value="all">All combined</option><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="anthropic">Claude</option></select><input id="q" value="Should I continue the landing?" aria-label="Question" style="flex:1;min-width:200px"><button class="main" id="ask">Ask copilot</button></div><pre id="out">No advice yet.</pre></section>
 <section id="log"><h2>Flight log</h2><pre id="hist">No flights yet.</pre></section>
 <section id="about"><h2>About</h2><p>Fixed 120 Hz physics with quaternion attitude, fuel burn, drag and wind. The autopilot is a classical PD guidance controller, not a trained neural network.</p></section>
 <footer>Designed and developed by Nikhil Chary Sriramoju. <a href="https://github.com/Nikhil-creat">GitHub</a><a href="https://in.linkedin.com/in/nikhil-chary-sriramoju-95041b38a">LinkedIn</a></footer>
@@ -61,8 +61,8 @@ function reset(){const [g,rho]=$('body').value.split(',').map(Number);
 function step(dt){
  const m=25000+s.fuel,up=V(0,1,0).applyQuaternion(s.q),Tm=600000*s.eng,lo=Math.min(.4,.7*m*s.g/Tm);let tq=V();
  if(auto){const n=()=>(Math.random()-.5)*s.noise,h=Math.max(0,s.p.y+n()*10);
-  const a=clamp(.7*(Tm/m-s.g),.5,4),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
-  const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-2.5,2.5),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-2.5,2.5);
+  const a=clamp(.7*(Tm/m-s.g),.5,Math.min(4,s.g*.4)),vt=-Math.min(60,1.5+Math.sqrt(2*a*Math.max(0,h-4)));
+  const ax=clamp((h>30?-G.kp*(s.p.x+n()):0)-G.kd*s.v.x,-.25*s.g,.25*s.g),az=clamp((h>30?-G.kp*(s.p.z+n()):0)-G.kd*s.v.z,-.25*s.g,.25*s.g);
   const des=V(ax,s.g,az).normalize();
   s.thr=clamp(m*(s.g+(h>4&&vt>-60?a:0)+G.kv*(vt-s.v.y-n()))/(Tm*Math.max(up.y,.5)),lo,1);
   tq=up.clone().cross(des).multiplyScalar(4).addScaledVector(s.w,-3);
