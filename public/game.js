@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const DEF={size:1,opacity:.85,sens:1,zoom:1,volume:.5,pos:{stick:[20,80],thr:[86,74],auto:[55,90],cut:[55,72],pause:[12,27]},keys:{thrustUp:'w',thrustDown:'s',left:'a',right:'d',forward:'ArrowUp',back:'ArrowDown',autopilot:'p',pause:'Escape'}};
+const DEF={size:1,opacity:.85,sens:1,zoom:1,volume:.5,pos:{stick:[20,80],thr:[86,74],auto:[55,90],cut:[55,72],pause:[12,31]},keys:{thrustUp:'w',thrustDown:'s',left:'a',right:'d',forward:'ArrowUp',back:'ArrowDown',autopilot:'p',pause:'Escape'}};
 const copy=o=>JSON.parse(JSON.stringify(o));let cfg=copy(DEF);
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('aegis-ui')||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem('aegis-ui',JSON.stringify(cfg))}catch{}};
@@ -91,7 +91,7 @@ function rows(){$('rows').innerHTML=[['size','Control size',.6,1.4],['opacity','
 $('opts').onclick=()=>{rows();show('settings')};$('close').onclick=()=>show('menu');
 $('swap').onclick=()=>{for(const p of Object.values(cfg.pos))p[0]=100-p[0];place();save()};
 $('reset').onclick=()=>{cfg=copy(DEF);place();save();rows()};
-onkeydown=e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(waiting){cfg.keys[waiting]=k;waiting=null;save();rows();return}keys[k]=1;
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(waiting){cfg.keys[waiting]=k;waiting=null;save();rows();return}keys[k]=1;
  if(k===cfg.keys.autopilot)setAuto(!auto);if(k===cfg.keys.pause)pause()};
 onkeyup=e=>keys[e.key.length===1?e.key.toLowerCase():e.key]=0;
 function keyboard(dt){const K=cfg.keys,d=(a,b)=>(keys[K[a]]?1:0)-(keys[K[b]]?1:0),t=d('thrustUp','thrustDown');
