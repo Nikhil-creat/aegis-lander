@@ -28,10 +28,10 @@ function step(dt){
 const tilt=()=>V(0,1,0).applyQuaternion(s.q).angleTo(V(0,1,0))*180/Math.PI;
 // scene
 const ren=new THREE.WebGLRenderer({antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,1,8000);
-document.body.prepend(ren.domElement);scene.background=new THREE.Color(0x081222);scene.fog=new THREE.Fog(0x081222,900,3500);
-scene.add(new THREE.HemisphereLight(0xcfe0ff,0x1a2740,.9));const sun=new THREE.DirectionalLight(0xffd9b0,.8);sun.position.set(1,1,1);scene.add(sun);
+document.body.prepend(ren.domElement);scene.background=new THREE.Color(0x24407e);scene.fog=new THREE.Fog(0x24407e,900,3800);
+scene.add(new THREE.HemisphereLight(0xe8f0ff,0x44598a,1.25));const sun=new THREE.DirectionalLight(0xffd9b0,.8);sun.position.set(1,1,1);scene.add(sun);
 const add=(g,c,p=scene,o={})=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,metalness:.3,roughness:.5,...o}));p.add(m);return m};
-const ground=add(new THREE.CircleGeometry(3000,64),0x16263f);ground.rotation.x=-Math.PI/2;ground.position.y=-1;
+const ground=add(new THREE.CircleGeometry(3000,64),0x2b4576);ground.rotation.x=-Math.PI/2;ground.position.y=-1;
 scene.add(new THREE.GridHelper(3000,100,0x2f5585,0x223c60));
 add(new THREE.CylinderGeometry(25,27,1,64),0x33465f).position.y=-.4;
 [24,14,5].forEach((r,i)=>{const t=add(new THREE.TorusGeometry(r,.6,8,64),i?0xff8a3d:0x5fd4c4,scene,{emissive:i?0x883300:0x116655});t.rotation.x=Math.PI/2;t.position.y=.2});
@@ -74,7 +74,7 @@ $('report').onclick=()=>post('/api/report',{text:$('dtext').textContent}).then((
 function knob(){$('knob').style.transform=`translate(${inp.x*48}px,${inp.y*48}px)`}
 function fill(){$('fill').style.height=inp.t*100+'%'}
 function place(){document.documentElement.style.setProperty('--k',cfg.size);document.documentElement.style.setProperty('--o',cfg.opacity);
- for(const [id,[x,y]] of Object.entries(cfg.pos)){$(id).style.left=x+'%';$(id).style.top=y+'%'}}
+ for(const [id,[x,y]] of Object.entries(cfg.pos)){const el=$(id);if(el){el.style.left=x+'%';el.style.top=y+'%'}}}
 let editing=false;
 function drag(el,fn,end){el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);if(!editing)fn?.(e)});
  el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;if(editing){cfg.pos[el.id]=[clamp(e.clientX/innerWidth*100,8,92),clamp(e.clientY/innerHeight*100,6,94)];place()}else fn?.(e)});

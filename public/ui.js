@@ -2,7 +2,7 @@
 (()=>{
 customElements.define('aegis-brand',class extends HTMLElement{connectedCallback(){this.innerHTML='<img src="logo.svg" alt=""><span>AEGIS-LANDER</span>'}});
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const BG={'':0x0a0f1f,aurora:0x06141a,nebula:0x130a22};
+const BG={'':0x24407e,aurora:0x145b68,nebula:0x4a2a78};
 function theme(t){document.documentElement.dataset.t=t;put('aegis-theme',t);if(typeof scene!=='undefined'){scene.background=new THREE.Color(BG[t]??BG['']);if(scene.fog)scene.fog.color.copy(scene.background)}}
 function fault(msg){let b=document.getElementById('fault');if(!b){b=document.createElement('div');b.id='fault';b.onclick=()=>b.remove();document.body.append(b)}b.textContent=msg+' (tap to close)'}
 addEventListener('error',e=>fault('Error: '+e.message));
