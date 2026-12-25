@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import copilot from './api/copilot.js';
 import report from './api/report.js';
 import health from './api/health.js';
-const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', png: 'image/png' };
+const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', png: 'image/png', css: 'text/css', svg: 'image/svg+xml' };
 createServer(async (req, res) => {
   res.status = c => { res.statusCode = c; return res; };
   res.json = o => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
@@ -18,7 +18,7 @@ createServer(async (req, res) => {
     return (path === '/api/report' ? report : copilot)(req, res);
   }
   const file = path === '/' ? 'index.html' : path.slice(1);
-  if (!/^[\w/-]+(\.min)?\.(html|js|json|png)$/.test(file)) return res.status(404).json({ error: 'Not found' });
+  if (!/^[\w/-]+(\.min)?\.(html|js|json|png|css|svg)$/.test(file)) return res.status(404).json({ error: 'Not found' });
   try {
     const data = await readFile(new URL('./public/' + file, import.meta.url));
     res.setHeader('content-type', types[file.split('.').pop()]);

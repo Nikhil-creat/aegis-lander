@@ -1,0 +1,16 @@
+:root{--bg:#0a0f1f;--panel:#141d38;--ink:#f4f7ff;--mute:#9fb0d6;--go:#ffb020;--ok:#38e1ff;--line:#2c3d6e}
+:root[data-t=aurora]{--bg:#06141a;--panel:#0f2a31;--go:#7cf29c;--ok:#5ad7ff;--line:#1f5560}
+:root[data-t=nebula]{--bg:#130a22;--panel:#251440;--go:#ff6fae;--ok:#b79cff;--line:#4b2f7a}
+html body{background:radial-gradient(ellipse at top,var(--panel),var(--bg) 65%);color:var(--ink)}
+html header{position:static!important;background:var(--bg)!important;align-items:center}
+header nav{display:flex;gap:16px;overflow-x:auto;white-space:nowrap;max-width:100%}header nav a{margin:0;padding:8px 0;text-decoration:none}
+a{color:var(--ok)}
+html button,html select,html a.b{background:var(--panel);border-color:var(--line);color:var(--ink)}
+html button.main,html button.go,html .go,a[href="play.html"]{background:var(--go)!important;border-color:var(--go)!important;color:#140d02!important}
+.tile,#radar,#tip{background:#0a0f1fe0!important;border:1px solid var(--line)}
+#stick,#thr{border-width:2px;box-shadow:0 0 18px #38e1ff33}#stick{border-color:var(--ok)}#knob{background:var(--ok)}#thr{border-color:var(--go)}#fill{background:var(--go)}
+.ctl{box-shadow:0 4px 18px #0008}
+html .box{background:var(--panel);border-color:var(--line)}h1,.box h1{color:var(--go)}
+aegis-brand{display:flex;align-items:center;gap:10px;font:700 20px system-ui,sans-serif;letter-spacing:1px}aegis-brand img{width:44px;height:44px}
+#fault{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#ff5d6c;color:#19040a;padding:10px;border-radius:10px}
+@media(pointer:coarse){#fly [data-k],#game{display:none}#fly section>p:last-child{display:none}}

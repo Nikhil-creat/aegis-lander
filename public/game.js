@@ -104,7 +104,7 @@ function hud(){const vs=-s.v.y,h=Math.hypot(s.v.x,s.v.z),c=ok=>ok?'#5fd4c4':'#ff
  radar.clearRect(0,0,110,110);radar.strokeStyle='#5fd4c4';radar.beginPath();radar.arc(55,55,10,0,7);radar.stroke();
  radar.fillStyle='#ff8a3d';radar.beginPath();radar.arc(55+clamp(s.p.x/3,-50,50),55+clamp(s.p.z/3,-50,50),5,0,7);radar.fill()}
 let last=0,bank=0;reset();place();showBest();
-function loop(t){const d=Math.min((t-last)/1000,.1);last=t;
+function loop(t){requestAnimationFrame(loop);const d=Math.min((t-last)/1000,.1);last=t;
  if(run&&!paused){keyboard(d);bank+=d;while(bank>=1/120&&run){step(1/120);bank-=1/120}}
  const burn=run&&!paused&&s.thr>0;rocket.position.copy(s.p);rocket.quaternion.copy(s.q);rocket.visible=!boom;
  flame.visible=burn;flame.scale.y=.4+s.thr+Math.random()*.15;flame.position.y=1-7*flame.scale.y;
@@ -112,7 +112,7 @@ function loop(t){const d=Math.min((t-last)/1000,.1);last=t;
  if(burn)for(let i=0;i<4;i++)emit(s.p,V(R(8),s.p.y<15?Math.random()*5:s.v.y-60,R(8)));
  const a=parts.geometry.attributes.position;for(let i=0;i<300;i++){a.setXYZ(i,a.getX(i)+vel[i].x*d,Math.max(a.getY(i)<-900?-999:.5,a.getY(i)+vel[i].y*d),a.getZ(i)+vel[i].z*d);vel[i].multiplyScalar(.97)}a.needsUpdate=true;
  const tall=cam.aspect<1?1.35:1,z=cfg.zoom*tall;cam.position.set(s.p.x,s.p.y+40+30*z,s.p.z+130*z);cam.lookAt(s.p.x,s.p.y-8,s.p.z);
- hud();ren.render(scene,cam);requestAnimationFrame(loop)}
-function size(){ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+ hud();ren.render(scene,cam)}
+function size(){ren.setPixelRatio(Math.min(devicePixelRatio,window.maxRatio||1.5));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

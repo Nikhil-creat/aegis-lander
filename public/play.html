@@ -19,7 +19,7 @@ body.edit .ctl{outline:2px dashed #ffd23d;opacity:1}
 .box{max-width:420px;margin:auto;display:grid;gap:10px}h1{font-size:34px;margin:0;color:#ff8a3d}
 label{display:flex;justify-content:space-between;align-items:center;gap:10px}input[type=range]{flex:1;max-width:55%;touch-action:pan-x}
 #done{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:none;z-index:8}body.edit #done{display:block}
-</style></head><body>
+</style><link rel="stylesheet" href="theme.css"></head><body>
 <div id="top"></div><canvas id="radar" width="110" height="110"></canvas>
 <div class="ctl" id="stick"><div id="knob"></div></div>
 <div class="ctl" id="thr"><div id="fill"></div><span>THRUST</span></div>
@@ -31,4 +31,4 @@ label{display:flex;justify-content:space-between;align-items:center;gap:10px}inp
 <button class="go" id="launch">Launch</button><button id="resume" hidden>Resume</button><button id="opts">Controls and settings</button><a class="b" href="index.html">Lab, developer and about</a><div id="best"></div></div></div>
 <div class="panel" id="result"><div class="box"><h1 id="rtitle"></h1><div id="rtext"></div><button class="go" id="again">Fly again</button><button id="home">Menu</button><button id="deb">AI debrief</button><div id="dtext"></div><button id="report" hidden>Report AI response</button></div></div>
 <div class="panel" id="settings"><div class="box"><h1>Settings</h1><div id="rows"></div><button id="layout">Move controls</button><button id="swap">Swap hands</button><button id="reset">Restore defaults</button><button class="go" id="close">Done</button></div></div>
-<script src="three.min.js"></script><script src="game.js"></script><script src="extras.js"></script></body></html>
+<script src="three.min.js"></script><script src="game.js"></script><script src="extras.js"></script><script src="ui.js"></script></body></html>
