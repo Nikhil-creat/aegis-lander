@@ -8,4 +8,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: for f in public/*.js api/*.js server.js; do node --check "$f"; done
+      - run: test -f public/play.html && node -e "JSON.parse(require('fs').readFileSync('public/manifest.json'))"
       - run: npm test

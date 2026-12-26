@@ -24,7 +24,7 @@ const saved=get('aegis-net2',null);if(saved){use(saved);pilotBtn.textContent='Ne
 pilotBtn.onclick=async()=>{pilotBtn.disabled=true;const loss=await trainPilot(e=>pilotBtn.textContent=`Training ${Math.round((e+1)/.6)}%`);pilotBtn.disabled=false;pilotBtn.textContent=`Neural pilot ready, error ${Math.sqrt(loss).toFixed(3)} (retrain)`};
 
 // daily challenge: same conditions for everyone on a given date
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>window.testDate||new Date().toISOString().slice(0,10);
 function daily(){let h=[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const r=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;
  $('world').value=['9.81,1.225','3.71,0.02','1.62,0'][r()*3|0];$('mission').value=r()<.25?'2':'0';
  const x=40+r()*50,y=500+r()*250,fuel=8500+r()*1500,gust=r()*9;$('launch').click();s.p.set(x,y,-x/2);s.fuel=fuel;LEVELS[-2]=['Daily '+today(),0,0,0,0,0,gust];window.lvl=-2}
