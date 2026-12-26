@@ -34,7 +34,7 @@ ranks();
 
 const _start=start;const _land=land;land=()=>{const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),lean=tilt();_land();
  const title=$('rtitle').textContent,ok=!['Crashed','Missed the pad'].includes(title);$('rtitle').style.color=ok?'var(--ok)':'#ff5d6c';
- if(!ok)$('rtext').textContent+=' Fix: '+(vs>4?'brake a little longer before touchdown.':hs>2?'stop sideways motion higher up.':lean>8?'release the joystick before landing.':'move over the pad earlier.');
+ if(!ok)$('rtext').textContent+=' Fix: '+(vs>LIM().vs?'brake a little longer before touchdown.':hs>LIM().hs?'stop sideways motion higher up.':lean>LIM().tilt?'release the joystick before landing.':'move over the pad earlier.');
  const st=$('stars');st.innerHTML=[...st.textContent].map((c,i)=>`<span style="animation-delay:${.3+i*.25}s">${c}</span>`).join('');
  document.body.classList.remove('quake');void document.body.offsetWidth;if(!ok)document.body.classList.add('quake');
  else for(let i=0;i<40;i++){const b=mk('div','');b.className='bit';b.style.left=Math.random()*100+'vw';b.style.background=['#ffb020','#38e1ff','#ff6fae','#4ade80'][i%4];b.style.animationDelay=Math.random()*.6+'s';setTimeout(()=>b.remove(),2800)}

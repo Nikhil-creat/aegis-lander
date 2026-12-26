@@ -25,6 +25,7 @@ function step(dt){
  if(s.p.y<=0)land();
 }
 
+function LIM(){const i=window.lvl>=0?window.lvl:0;return{vs:+(4-i*.1).toFixed(1),hs:+(2-i*.05).toFixed(2),tilt:Math.round(8-i*.2),pad:25-i}}
 const tilt=()=>V(0,1,0).applyQuaternion(s.q).angleTo(V(0,1,0))*180/Math.PI;
 // scene
 const ren=new THREE.WebGLRenderer({antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,1,8000);
@@ -55,12 +56,12 @@ const showBest=()=>$('best').textContent=`Best for ${world()}: ${best()||'none y
 function reset(){const [g,rho]=$('world').value.split(',').map(Number),m=+$('mission').value;
  s={p:V(m?120:60,m?900:500,-60),v:V(0,-40,0),q:new THREE.Quaternion(),w:V(),fuel:12000,thr:0,t:0,g,rho,eng:m===2?.8:1,wind:m===1?V(14,0,-6):V(),noise:0};inp.x=inp.y=inp.t=0;knob();fill()}
 function start(){reset();sound();setAuto(false);run=true;paused=false;boom=0;show('');$('resume').hidden=true}
-function land(){run=false;s.p.y=0;const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),d=Math.hypot(s.p.x,s.p.z),ok=vs<=4&&hs<=2&&tilt()<=8&&d<=25;
+function land(){run=false;s.p.y=0;const vs=-s.v.y,hs=Math.hypot(s.v.x,s.v.z),d=Math.hypot(s.p.x,s.p.z),L=LIM(),ok=vs<=L.vs&&hs<=L.hs&&tilt()<=L.tilt&&d<=L.pad;
  const score=ok?Math.max(1,Math.round(1000-vs*50-hs*50-d*8+s.fuel/40)):0;
- if(!ok&&(vs>4||hs>2||tilt()>8)){boom=1;for(let i=0;i<300;i++)emit(s.p,V(R(60),Math.random()*45,R(60)))}
+ if(!ok&&(vs>L.vs||hs>L.hs||tilt()>L.tilt)){boom=1;for(let i=0;i<300;i++)emit(s.p,V(R(60),Math.random()*45,R(60)))}
  if(ok&&!auto&&score>best())try{localStorage.setItem('aegis-best-'+world(),score)}catch{}
- $('rtitle').textContent=ok?(score>900?'Perfect landing':'Landed'):vs<=4&&hs<=2&&tilt()<=8?'Missed the pad':'Crashed';
- $('rtext').textContent=`Score ${score}${auto?' (autopilot, not saved as best)':''}. Sink ${vs.toFixed(1)} m/s (max 4), drift ${hs.toFixed(1)} m/s (max 2), tilt ${tilt().toFixed(0)}° (max 8), ${d.toFixed(0)} m from centre (max 25).`;
+ $('rtitle').textContent=ok?(score>900?'Perfect landing':'Landed'):vs<=L.vs&&hs<=L.hs&&tilt()<=L.tilt?'Missed the pad':'Crashed';
+ $('rtext').textContent=`Score ${score}${auto?' (autopilot, not saved as best)':''}. Sink ${vs.toFixed(1)} m/s (max ${L.vs}), drift ${hs.toFixed(1)} m/s (max ${L.hs}), tilt ${tilt().toFixed(0)}° (max ${L.tilt}), ${d.toFixed(0)} m from centre (max ${L.pad}).`;
  $('dtext').textContent='';$('report').hidden=true;setTimeout(()=>show('result'),ok?900:1500)}
 function setAuto(v){auto=v;$('auto').textContent='Auto '+(v?'on':'off')}
 function pause(){if(!run)return;paused=true;$('resume').hidden=false;show('menu')}
@@ -100,7 +101,7 @@ function keyboard(dt){const K=cfg.keys,d=(a,b)=>(keys[K[a]]?1:0)-(keys[K[b]]?1:0
 // frame
 const radar=$('radar').getContext('2d');
 function hud(){const vs=-s.v.y,h=Math.hypot(s.v.x,s.v.z),c=ok=>ok?'#5fd4c4':'#ff8a3d';
- $('top').innerHTML=[['ALT m',s.p.y.toFixed(0),true],['SINK m/s',vs.toFixed(1),s.p.y>60||vs<=4],['DRIFT m/s',h.toFixed(1),s.p.y>60||h<=2],['FUEL %',(s.fuel/120).toFixed(0),s.fuel>2000]].map(([n,v,ok])=>`<div class="tile"><small>${n}</small><b style="color:${c(ok)}">${v}</b></div>`).join('');
+ $('top').innerHTML=[['ALT m',s.p.y.toFixed(0),true],['SINK m/s',vs.toFixed(1),s.p.y>60||vs<=LIM().vs],['DRIFT m/s',h.toFixed(1),s.p.y>60||h<=LIM().hs],['FUEL %',(s.fuel/120).toFixed(0),s.fuel>2000]].map(([n,v,ok])=>`<div class="tile"><small>${n}</small><b style="color:${c(ok)}">${v}</b></div>`).join('');
  radar.clearRect(0,0,110,110);radar.strokeStyle='#5fd4c4';radar.beginPath();radar.arc(55,55,10,0,7);radar.stroke();
  radar.fillStyle='#ff8a3d';radar.beginPath();radar.arc(55+clamp(s.p.x/3,-50,50),55+clamp(s.p.z/3,-50,50),5,0,7);radar.fill()}
 let last=0,bank=0;reset();place();showBest();
